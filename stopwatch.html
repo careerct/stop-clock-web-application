@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Professional Stopwatch</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: url('istockphoto-1177151633-612x612.jpg') no-repeat center center fixed;
+      background-size: cover;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: brightness(0.4);
+    }
+
+    .container {
+      background: rgba(0, 0, 0, 0.6);
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+      text-align: center;
+      color: #fff;
+      width: 90%;
+      max-width: 400px;
+      animation: fadeIn 1s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      font-size: 2.5em;
+      margin-bottom: 10px;
+    }
+
+    .stopwatch {
+      font-size: 3em;
+      margin: 20px 0;
+      letter-spacing: 2px;
+      animation: pulse 1s infinite alternate ease-in-out;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.02); }
+    }
+
+    .buttons button {
+      padding: 10px 15px;
+      margin: 6px;
+      font-size: 1em;
+      border: none;
+      border-radius: 8px;
+      background: #1abc9c;
+      color: white;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .buttons button:hover {
+      background: #16a085;
+    }
+
+    #laps {
+      margin-top: 20px;
+      max-height: 150px;
+      overflow-y: auto;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    #laps div {
+      padding: 5px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      color: #f1f1f1;
+    }
+
+    .no-laps {
+      color: #ccc;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>⏱️ Stopwatch</h1>
+    <div class="stopwatch" id="display">00:00:00</div>
+
+    <div class="buttons">
+      <button onclick="startStop()">Start</button>
+      <button onclick="pause()">Pause</button>
+      <button onclick="reset()">Reset</button>
+      <button onclick="lap()">Lap</button>
+    </div>
+
+    <div id="laps" class="no-laps">No laps yet.</div>
+  </div>
+
+  <script>
+    let startTime = 0, elapsedTime = 0, interval;
+    let running = false;
+    let lapCounter = 0;
+
+    function formatTime(ms) {
+      let totalSec = Math.floor(ms / 1000);
+      let min = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      let sec = String(totalSec % 60).padStart(2, '0');
+      let msec = String(ms % 1000).padStart(3, '0').substring(0, 2);
+      return `${min}:${sec}:${msec}`;
+    }
+
+    function updateDisplay() {
+      document.getElementById("display").textContent = formatTime(elapsedTime);
+    }
+
+    function startStop() {
+      if (!running) {
+        startTime = Date.now() - elapsedTime;
+        interval = setInterval(() => {
+          elapsedTime = Date.now() - startTime;
+          updateDisplay();
+        }, 10);
+        running = true;
+      }
+    }
+
+    function pause() {
+      if (running) {
+        clearInterval(interval);
+        running = false;
+      }
+    }
+
+    function reset() {
+      clearInterval(interval);
+      elapsedTime = 0;
+      running = false;
+      lapCounter = 0;
+      updateDisplay();
+      document.getElementById("laps").innerHTML = `<div class="no-laps">No laps yet.</div>`;
+    }
+
+    function lap() {
+      if (running) {
+        lapCounter++;
+        const lapTime = formatTime(elapsedTime);
+        const lapDiv = document.createElement("div");
+        lapDiv.textContent = `Lap ${lapCounter}: ${lapTime}`;
+        const lapsContainer = document.getElementById("laps");
+
+        if (lapsContainer.classList.contains("no-laps")) {
+          lapsContainer.classList.remove("no-laps");
+          lapsContainer.innerHTML = "";
+        }
+
+        lapsContainer.appendChild(lapDiv);
+        lapsContainer.scrollTop = lapsContainer.scrollHeight;
+      }
+    }
+
+    updateDisplay();
+  </script>
+</body>
+</html>
